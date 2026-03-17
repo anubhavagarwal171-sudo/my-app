@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="TMA">
+<meta name="theme-color" content="#ffffff">
+<title>Sunovative TMA</title>
+<link rel="manifest" id="pwa-manifest">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<!-- Google Identity Services -->
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<!-- Google API client -->
+<script src="https://apis.google.com/js/api.js" async defer></script>
+
+<style>
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  touch-action: manipulation;
+}
+:root {
+  --bg: #f7f6f3;
+  --bg2: #eeecea;
+  --surface: #ffffff;
+  --surface2: #f4f3f0;
+  --border: #e4e2dd;
+  --border2: #d8d5cf;
+  --ink: #1a1916;
+  --ink2: #4a4844;
+  --ink3: #8a8884;
+  --accent: #2d5be3;
+  --accent-bg: #eef2fd;
+  --red: #d93025;
+  --red-bg: #fde8e7;
+  --amber: #c47d00;
+  --amber-bg: #fdf3e0;
+  --green: #1a7a3c;
+  --green-bg: #e6f4eb;
+  --wa: #128c3e;
+  --wa-bg: #e7f5ec;
+  --gdrive: #1a73e8;
+  --gdrive-bg: #e8f0fe;
+  --font: 'Outfit', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+  --r: 10px;
+  --rs: 6px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 0 0 1px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 20px rgba(0,0,0,0.12);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:var(--font);font-size:13px;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;height:100dvh;}
+
+/* HEADER */
+#hdr{background:var(--surface);border-bottom:1px solid var(--border);padding:10px 14px 8px;flex-shrink:0;}
+.hdr-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.app-brand .app-name{font-size:10px;font-weight:700;letter-spacing:2.5px;color:var(--ink3);text-transform:uppercase;}
+.app-brand .app-date{font-size:13px;font-weight:600;color:var(--ink);margin-top:1px;}
+.hdr-right{display:flex;gap:6px;align-items:center;}
+.badge{font-size:10px;font-weight:600;padding:3px 9px;border-radius:20px;font-family:var(--mono);}
+.badge.red{background:var(--red-bg);color:var(--red);}
+.badge.amber{background:var(--amber-bg);color:var(--amber);}
+.badge.green{background:var(--green-bg);color:var(--green);}
+.sync-btn{display:flex;align-items:center;gap:4px;font-size:10px;font-weight:600;padding:4px 9px;border-radius:20px;border:none;cursor:pointer;font-family:var(--font);transition:all 0.15s;}
+.sync-btn.connected{background:var(--gdrive-bg);color:var(--gdrive);}
+.sync-btn.disconnected{background:var(--surface2);color:var(--ink3);border:1px solid var(--border2);}
+.sync-btn.syncing{background:var(--amber-bg);color:var(--amber);}
+.sync-dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0;}
+
+/* ORG CHIPS */
+.org-chips{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;align-items:center;padding-bottom:2px;}
+.org-chips::-webkit-scrollbar{display:none;}
+.org-chip{display:flex;align-items:center;gap:4px;padding:4px 11px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;border:1.5px solid transparent;transition:all 0.15s;flex-shrink:0;}
+.org-chip.all-chip{background:var(--ink);color:#fff;}
+.org-chip.all-chip.inactive{background:var(--surface2);color:var(--ink3);border-color:var(--border);}
+.org-chip.unsel{background:var(--surface2);color:var(--ink3);border-color:var(--border);}
+.org-chip .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.org-add-chip{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;background:transparent;color:var(--ink3);border:1.5px dashed var(--border2);white-space:nowrap;flex-shrink:0;}
+
+/* NAV */
+#nav{display:flex;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0;}
+.ntab{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;padding:8px 2px;cursor:pointer;font-size:10px;font-weight:600;letter-spacing:0.3px;color:var(--ink3);border-bottom:2px solid transparent;transition:all 0.15s;}
+.ntab .nico{font-size:13px;}
+.ntab.active{color:var(--accent);border-bottom:2px solid var(--accent);}
+
+/* BANNERS */
+#ev-banner{background:var(--amber-bg);border-bottom:1px solid #f0ddb0;padding:6px 14px;font-size:11px;font-weight:600;color:var(--amber);flex-shrink:0;display:flex;align-items:center;gap:6px;}
+#ev-banner.hidden{display:none;}
+#sync-banner{padding:5px 14px;font-size:10px;font-weight:600;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+#sync-banner.hidden{display:none;}
+#sync-banner.info{background:#e8f0fe;color:#1a73e8;border-bottom:1px solid #c5d5f8;}
+#sync-banner.success{background:var(--green-bg);color:var(--green);border-bottom:1px solid #a8d5b8;}
+#sync-banner.error{background:var(--red-bg);color:var(--red);border-bottom:1px solid #f5c0bc;}
+
+/* INPUT AREA */
+#input-area{padding:8px 12px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0;}
+.input-row{display:flex;gap:6px;}
+#task-input{flex:1;background:var(--bg);border:1.5px solid var(--border2);border-radius:var(--rs);padding:8px 12px;color:var(--ink);font-family:var(--font);font-size:13px;outline:none;transition:border 0.15s;}
+#task-input::placeholder{color:var(--ink3);}
+#task-input:focus{border-color:var(--accent);background:var(--surface);}
+#add-btn{width:36px;height:36px;background:var(--accent);border:none;border-radius:var(--rs);color:#fff;font-size:21px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+#add-btn:active{opacity:0.7;}
+.input-hint{font-size:10px;color:var(--ink3);margin-top:4px;font-family:var(--mono);}
+
+/* FILTER BAR */
+#filter-bar{display:flex;align-items:center;padding:6px 12px;background:var(--surface);border-bottom:1px solid var(--border);gap:5px;overflow-x:auto;flex-shrink:0;scrollbar-width:none;}
+#filter-bar::-webkit-scrollbar{display:none;}
+.fbtn{font-size:11px;font-weight:600;padding:4px 11px;border-radius:20px;cursor:pointer;background:var(--surface2);color:var(--ink3);border:1px solid var(--border);white-space:nowrap;font-family:var(--font);transition:all 0.15s;flex-shrink:0;}
+.fbtn.active{background:var(--accent-bg);color:var(--accent);border-color:var(--accent);}
+.p-sel{font-family:var(--font);font-size:11px;border:1px solid var(--border);border-radius:20px;padding:4px 10px;background:var(--surface2);color:var(--ink3);outline:none;flex-shrink:0;}
+.bulk-btn{margin-left:auto;font-size:10px;font-weight:700;padding:5px 12px;background:var(--wa);color:#fff;border:none;border-radius:20px;cursor:pointer;white-space:nowrap;font-family:var(--font);flex-shrink:0;}
+
+/* TASK LIST */
+#task-list{flex:1;overflow-y:auto;background:var(--bg);}
+#task-list::-webkit-scrollbar{width:3px;}
+#task-list::-webkit-scrollbar-thumb{background:var(--border2);}
+
+.day-sep{display:flex;align-items:center;gap:8px;padding:10px 14px 4px;position:sticky;top:0;background:var(--bg);z-index:4;}
+.day-sep-label{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--ink3);}
+.day-sep-line{flex:1;height:1px;background:var(--border);}
+.day-sep-count{font-size:9px;font-family:var(--mono);color:var(--ink3);}
+
+.task-row{display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--surface);border-bottom:1px solid var(--border);position:relative;}
+.task-row.done-row{opacity:0.42;}
+.task-row.carried{border-left:3px solid var(--amber);}
+.task-row.recurring-row{border-left:3px solid var(--accent);}
+.tck{width:19px;height:19px;border-radius:5px;border:1.5px solid var(--border2);flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.15s;}
+.tck.on{background:var(--green);border-color:var(--green);}
+.tck.on::after{content:'✓';color:#fff;font-size:11px;font-weight:700;}
+.task-body{flex:1;min-width:0;cursor:pointer;}
+.task-title{font-size:13px;font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.task-title.struck{text-decoration:line-through;color:var(--ink3);}
+.task-sub{display:flex;align-items:center;gap:5px;margin-top:3px;flex-wrap:wrap;}
+.org-tag{font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px;flex-shrink:0;}
+.recur-tag{font-size:9px;font-weight:600;background:var(--accent-bg);color:var(--accent);padding:2px 6px;border-radius:4px;}
+.date-tag{font-size:10px;color:var(--ink3);font-family:var(--mono);}
+.carry-tag{font-size:9px;font-weight:600;background:var(--amber-bg);color:var(--amber);padding:2px 6px;border-radius:4px;}
+.wa-sent-tag{font-size:9px;font-weight:600;background:var(--wa-bg);color:var(--wa);padding:2px 6px;border-radius:4px;}
+.prio-pill{font-size:9px;font-weight:700;padding:3px 8px;border-radius:20px;flex-shrink:0;cursor:pointer;border:none;font-family:var(--font);}
+.prio-pill.urgent{background:var(--red-bg);color:var(--red);}
+.prio-pill.normal{background:var(--amber-bg);color:var(--amber);}
+.assign-tag{font-size:11px;font-weight:500;color:var(--accent);cursor:pointer;flex-shrink:0;max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.assign-tag.empty{color:var(--ink3);font-style:italic;}
+.wa-btn{width:28px;height:28px;background:var(--wa-bg);color:var(--wa);border:none;border-radius:var(--rs);display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;flex-shrink:0;}
+.wa-btn:active{background:var(--wa);color:#fff;}
+.del-btn{background:none;border:none;color:var(--ink3);cursor:pointer;font-size:14px;padding:2px;flex-shrink:0;}
+
+/* RECURRING */
+#recur-section{flex:1;overflow:hidden;display:none;flex-direction:column;}
+#recur-list{flex:1;overflow-y:auto;background:var(--bg);}
+.rt-card{background:var(--surface);border-bottom:1px solid var(--border);padding:11px 14px;cursor:pointer;}
+.rt-top{display:flex;align-items:center;gap:8px;margin-bottom:5px;}
+.rt-name{font-size:13px;font-weight:600;flex:1;}
+.rt-badge{font-size:9px;font-weight:700;background:var(--accent-bg);color:var(--accent);padding:2px 7px;border-radius:4px;}
+.rt-bottom{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.rt-org{font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px;}
+.rt-next{font-size:10px;color:var(--ink3);font-family:var(--mono);margin-left:auto;}
+.rt-del{background:none;border:none;color:var(--ink3);cursor:pointer;font-size:14px;}
+
+/* SETTINGS TAB */
+#settings-section{flex:1;overflow-y:auto;display:none;background:var(--bg);}
+.settings-group{margin:12px 14px 0;}
+.settings-group-title{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--ink3);margin-bottom:6px;}
+.settings-card{background:var(--surface);border-radius:var(--r);overflow:hidden;border:1px solid var(--border);}
+.settings-row{display:flex;align-items:center;padding:13px 14px;border-bottom:1px solid var(--border);gap:12px;cursor:pointer;}
+.settings-row:last-child{border-bottom:none;}
+.settings-row:active{background:var(--surface2);}
+.sr-icon{font-size:18px;flex-shrink:0;width:28px;text-align:center;}
+.sr-body{flex:1;}
+.sr-title{font-size:13px;font-weight:600;}
+.sr-sub{font-size:11px;color:var(--ink3);margin-top:1px;}
+.sr-right{font-size:11px;color:var(--ink3);flex-shrink:0;display:flex;align-items:center;gap:4px;}
+.sr-badge{font-size:9px;font-weight:700;padding:2px 7px;border-radius:20px;}
+.sr-badge.connected{background:var(--green-bg);color:var(--green);}
+.sr-badge.disconnected{background:var(--surface2);color:var(--ink3);}
+.sr-badge.amber{background:var(--amber-bg);color:var(--amber);}
+
+/* EVENTS & CONTACTS */
+.ev-card{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface);border-bottom:1px solid var(--border);}
+.ev-card.today-ev{background:#fffbf0;}
+.ev-icon{font-size:18px;flex-shrink:0;}
+.ev-body{flex:1;min-width:0;}
+.ev-name{font-size:13px;font-weight:600;}
+.ev-sub{font-size:10px;color:var(--ink3);margin-top:1px;font-family:var(--mono);}
+.ev-today-pill{font-size:9px;font-weight:700;background:var(--amber-bg);color:var(--amber);border-radius:20px;padding:3px 8px;white-space:nowrap;}
+.ev-wa{width:28px;height:28px;background:var(--wa-bg);color:var(--wa);border:none;border-radius:var(--rs);display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;}
+.ct-card{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface);border-bottom:1px solid var(--border);}
+.ct-av{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;}
+.ct-body{flex:1;}
+.ct-name{font-size:13px;font-weight:600;}
+.ct-phone{font-size:11px;color:var(--ink3);font-family:var(--mono);}
+.del-sm{background:none;border:none;color:var(--ink3);cursor:pointer;font-size:15px;}
+.sec-bar{display:flex;align-items:center;padding:8px 14px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0;gap:8px;}
+.sec-btn{font-size:12px;font-weight:600;padding:7px 14px;border-radius:var(--rs);cursor:pointer;border:none;font-family:var(--font);}
+.sec-btn.primary{background:var(--accent);color:#fff;}
+
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 20px;gap:8px;}
+.empty-icon{font-size:36px;opacity:0.3;}
+.empty-txt{font-size:12px;color:var(--ink3);text-align:center;line-height:1.5;}
+
+/* OVERLAYS */
+.overlay{position:fixed;inset:0;background:rgba(30,28,25,0.5);z-index:200;display:flex;align-items:flex-end;backdrop-filter:blur(3px);}
+.overlay.hidden{display:none;}
+.sheet{background:var(--surface);width:100%;border-radius:16px 16px 0 0;max-height:88vh;display:flex;flex-direction:column;box-shadow:var(--shadow-md);}
+.sheet-handle{width:36px;height:4px;background:var(--border2);border-radius:2px;margin:10px auto 0;flex-shrink:0;}
+.sheet-head{font-size:14px;font-weight:700;padding:10px 16px;border-bottom:1px solid var(--border);flex-shrink:0;}
+.sheet-scroll{padding:14px 16px;overflow-y:auto;flex:1;}
+.sheet-scroll::-webkit-scrollbar{width:3px;}
+.sheet-foot{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--border);background:var(--surface);flex-shrink:0;}
+.sht-btn{flex:1;padding:10px;border-radius:var(--rs);font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;border:none;}
+.sht-btn:active{opacity:0.7;}
+.sht-btn.primary{background:var(--accent);color:#fff;}
+.sht-btn.secondary{background:var(--surface2);color:var(--ink2);border:1px solid var(--border2);}
+.sht-btn.danger{background:var(--red-bg);color:var(--red);}
+.sht-btn.gdrive{background:var(--gdrive-bg);color:var(--gdrive);}
+.flabel{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--ink3);margin-bottom:5px;}
+.fgroup{margin-bottom:13px;}
+.finput{width:100%;background:var(--bg);border:1.5px solid var(--border2);border-radius:var(--rs);padding:9px 12px;color:var(--ink);font-family:var(--font);font-size:13px;outline:none;transition:border 0.15s;}
+.finput::placeholder{color:var(--ink3);}
+.finput:focus{border-color:var(--accent);background:var(--surface);}
+.fselect{width:100%;background:var(--bg);border:1.5px solid var(--border2);border-radius:var(--rs);padding:9px 12px;color:var(--ink);font-family:var(--font);font-size:13px;outline:none;appearance:none;}
+.seg{display:flex;gap:5px;flex-wrap:wrap;}
+.seg-o{padding:6px 12px;border-radius:var(--rs);border:1.5px solid var(--border2);background:var(--surface2);color:var(--ink3);cursor:pointer;font-size:11px;font-weight:600;transition:all 0.15s;}
+.seg-o.on{background:var(--accent-bg);color:var(--accent);border-color:var(--accent);}
+.alist-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer;}
+.alist-av{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;}
+.alist-name{font-size:13px;font-weight:600;flex:1;}
+.alist-phone{font-size:10px;color:var(--ink3);font-family:var(--mono);}
+.wa-box{background:var(--bg);border-radius:var(--r);padding:14px;font-family:var(--mono);font-size:11px;color:var(--ink2);line-height:1.7;white-space:pre-wrap;word-break:break-word;border:1px solid var(--border2);max-height:40vh;overflow-y:auto;}
+.wa-info{font-size:11px;font-weight:600;color:var(--wa);background:var(--wa-bg);padding:7px 10px;border-radius:var(--rs);margin-bottom:10px;}
+.hidden{display:none!important;}
+.fixed-date-item{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--border);}
+.fd-lbl{flex:1;font-size:12px;}
+.fd-del{background:none;border:none;color:var(--ink3);cursor:pointer;}
+.add-fixed-row{display:flex;gap:6px;margin-top:8px;}
+.swatch-row{display:flex;gap:8px;flex-wrap:wrap;}
+.swatch{width:26px;height:26px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all 0.15s;}
+.swatch.on{border-color:var(--ink);transform:scale(1.2);}
+
+/* Google Drive setup info box */
+.info-box{background:var(--gdrive-bg);border:1px solid #c5d5f8;border-radius:var(--r);padding:12px 14px;margin-bottom:12px;}
+.info-box .ib-title{font-size:12px;font-weight:700;color:var(--gdrive);margin-bottom:6px;display:flex;align-items:center;gap:6px;}
+.info-box .ib-step{font-size:11px;color:#2c5fab;margin-bottom:4px;padding-left:4px;line-height:1.5;}
+.info-box .ib-step b{font-weight:700;}
+.info-box a{color:var(--gdrive);font-weight:600;}
+.info-box .ib-note{font-size:10px;color:var(--ink3);margin-top:6px;font-style:italic;}
+
+@keyframes slideUp{from{transform:translateY(40px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.sheet{animation:slideUp 0.2s cubic-bezier(0.25,0.46,0.45,0.94);}
+@keyframes spin{to{transform:rotate(360deg);}}
+.spinning{animation:spin 1s linear infinite;display:inline-block;}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div id="hdr">
+  <div class="hdr-top">
+    <div class="app-brand">
+      <div class="app-name">Sunovative TMA</div>
+      <div class="app-date" id="today-label"></div>
+    </div>
+    <div class="hdr-right">
+      <div class="badge red hidden" id="urgent-badge"></div>
+      <div class="badge amber" id="pending-badge">0 Pending</div>
+      <button class="sync-btn disconnected" id="sync-btn" onclick="handleSyncClick()">
+        <div class="sync-dot"></div><span id="sync-label">Sync</span>
+      </button>
+    </div>
+  </div>
+  <div class="org-chips" id="org-chips">
+    <div class="org-chip all-chip" id="all-chip" onclick="setOrg('all')">All</div>
+    <div class="org-add-chip" id="org-add-btn">+ Org</div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div id="nav">
+  <div class="ntab active" data-tab="tasks"><span class="nico">📋</span>Tasks</div>
+  <div class="ntab" data-tab="recurring"><span class="nico">🔁</span>Recurring</div>
+  <div class="ntab" data-tab="events"><span class="nico">🎉</span>Events</div>
+  <div class="ntab" data-tab="contacts"><span class="nico">👥</span>People</div>
+  <div class="ntab" data-tab="settings"><span class="nico">⚙️</span>Settings</div>
+</div>
+
+<!-- BANNERS -->
+<div id="ev-banner" class="hidden">🎂 <span id="banner-text"></span></div>
+<div id="sync-banner" class="hidden">
+  <span id="sync-banner-text"></span>
+  <span id="sync-banner-close" onclick="document.getElementById('sync-banner').classList.add('hidden')" style="cursor:pointer;font-size:14px;">✕</span>
+</div>
+
+<!-- ══ TASKS ══ -->
+<div id="tasks-section" style="display:flex;flex-direction:column;flex:1;overflow:hidden;">
+  <div id="input-area">
+    <div class="input-row">
+      <input id="task-input" type="text" placeholder="GST Return / Hariom / urgent" autocomplete="off"/>
+      <button id="add-btn">+</button>
+    </div>
+    <div class="input-hint">task / person / urgent · tap title to edit</div>
+  </div>
+  <div id="filter-bar">
+    <button class="fbtn active" data-filter="today">Today</button>
+    <button class="fbtn" data-filter="upcoming">Upcoming</button>
+    <button class="fbtn" data-filter="pending">Pending</button>
+    <button class="fbtn" data-filter="all">All</button>
+    <select class="p-sel" id="p-filter"><option value="">All People</option></select>
+    <button class="bulk-btn" id="bulk-btn">📤 Bulk WA</button>
+  </div>
+  <div id="task-list"></div>
+</div>
+
+<!-- ══ RECURRING ══ -->
+<div id="recur-section">
+  <div class="sec-bar">
+    <button class="sec-btn primary" id="add-recur-btn">+ Add Recurring Task</button>
+    <span style="font-size:10px;color:var(--ink3);">Auto-appear on schedule</span>
+  </div>
+  <div id="recur-list"></div>
+</div>
+
+<!-- ══ EVENTS ══ -->
+<div id="events-section" style="display:none;flex-direction:column;flex:1;overflow:hidden;">
+  <div class="sec-bar"><button class="sec-btn primary" id="add-event-btn">+ Add Event</button></div>
+  <div id="events-list" style="flex:1;overflow-y:auto;background:var(--bg);"></div>
+</div>
+
+<!-- ══ CONTACTS ══ -->
+<div id="contacts-section" style="display:none;flex-direction:column;flex:1;overflow:hidden;">
+  <div class="sec-bar"><button class="sec-btn primary" id="add-contact-btn">+ Add Contact</button></div>
+  <div id="contacts-list" style="flex:1;overflow-y:auto;background:var(--bg);"></div>
+</div>
+
+<!-- ══ SETTINGS ══ -->
+<div id="settings-section">
+  <!-- Google Drive -->
+  <div class="settings-group">
+    <div class="settings-group-title">☁️ Google Drive Backup</div>
+    <div class="settings-card">
+      <div class="settings-row" onclick="handleSyncClick()">
+        <div class="sr-icon">🔗</div>
+        <div class="sr-body">
+          <div class="sr-title" id="drive-status-title">Connect Google Drive</div>
+          <div class="sr-sub" id="drive-status-sub">Tap to sign in and enable auto-sync</div>
+        </div>
+        <div class="sr-right"><span class="sr-badge disconnected" id="drive-status-badge">Off</span></div>
+      </div>
+      <div class="settings-row" onclick="manualSync()" id="manual-sync-row" style="display:none;">
+        <div class="sr-icon">🔄</div>
+        <div class="sr-body">
+          <div class="sr-title">Sync Now</div>
+          <div class="sr-sub" id="last-sync-text">Never synced</div>
+        </div>
+        <div class="sr-right">→</div>
+      </div>
+      <div class="settings-row" onclick="disconnectDrive()" id="disconnect-row" style="display:none;">
+        <div class="sr-icon">🔌</div>
+        <div class="sr-body"><div class="sr-title">Disconnect</div><div class="sr-sub">Stop syncing to Google Drive</div></div>
+        <div class="sr-right" style="color:var(--red);">→</div>
+      </div>
+    </div>
+    <div style="font-size:10px;color:var(--ink3);margin:6px 0 0;padding:0 2px;line-height:1.5;">
+      ⚠️ Requires a free Google Cloud project with Drive API enabled. See Setup Guide below.
+    </div>
+  </div>
+
+  <!-- Setup Guide -->
+  <div class="settings-group" id="setup-guide-group">
+    <div class="settings-group-title">🛠️ Setup Guide (one time)</div>
+    <div class="settings-card">
+      <div class="settings-row" onclick="openModal('gdrive-setup-overlay')">
+        <div class="sr-icon">📋</div>
+        <div class="sr-body"><div class="sr-title">How to Setup Google Drive Sync</div><div class="sr-sub">Step-by-step guide · 5 minutes</div></div>
+        <div class="sr-right">→</div>
+      </div>
+      <div class="settings-row" onclick="openModal('client-id-overlay')">
+        <div class="sr-icon">🔑</div>
+        <div class="sr-body">
+          <div class="sr-title">Enter Google Client ID</div>
+          <div class="sr-sub" id="client-id-status">Not configured</div>
+        </div>
+        <div class="sr-right"><span class="sr-badge" id="client-id-badge" style="background:var(--red-bg);color:var(--red);">Required</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manual Backup -->
+  <div class="settings-group">
+    <div class="settings-group-title">💾 Manual Backup</div>
+    <div class="settings-card">
+      <div class="settings-row" onclick="exportData()">
+        <div class="sr-icon">📤</div>
+        <div class="sr-body"><div class="sr-title">Export Backup</div><div class="sr-sub">Download all data as JSON file</div></div>
+        <div class="sr-right">→</div>
+      </div>
+      <div class="settings-row" onclick="document.getElementById('import-file').click()">
+        <div class="sr-icon">📥</div>
+        <div class="sr-body"><div class="sr-title">Import Backup</div><div class="sr-sub">Restore from JSON file</div></div>
+        <div class="sr-right">→</div>
+      </div>
+    </div>
+    <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+  </div>
+
+  <!-- App Info -->
+  <div class="settings-group" style="margin-bottom:20px;">
+    <div class="settings-group-title">📱 App Info</div>
+    <div class="settings-card">
+      <div class="settings-row">
+        <div class="sr-icon">ℹ️</div>
+        <div class="sr-body"><div class="sr-title">Sunovative TMA</div><div class="sr-sub">Version 4.0 · Data stored locally on device</div></div>
+      </div>
+      <div class="settings-row" onclick="openModal('pwa-overlay')">
+        <div class="sr-icon">📲</div>
+        <div class="sr-body"><div class="sr-title">Install as App</div><div class="sr-sub">Add to home screen on Android</div></div>
+        <div class="sr-right">→</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ MODALS ═══════════════ -->
+
+<!-- TASK EDIT -->
+<div class="overlay hidden" id="task-overlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">Edit Task</div>
+    <div class="sheet-scroll">
+      <div class="fgroup"><div class="flabel">Task Name</div><input class="finput" id="te-name" placeholder="Task description"/></div>
+      <div class="fgroup"><div class="flabel">Priority</div>
+        <div class="seg"><div class="seg-o on" data-prio="urgent">🔴 Urgent</div><div class="seg-o" data-prio="normal">🟡 Normal</div></div>
+      </div>
+      <div class="fgroup"><div class="flabel">Due Date</div><input class="finput" type="date" id="te-date"/></div>
+      <div class="fgroup"><div class="flabel">Organisation</div><select class="fselect" id="te-org"><option value="">Personal</option></select></div>
+      <div class="fgroup"><div class="flabel">Assigned To</div><select class="fselect" id="te-person"><option value="">— Unassigned —</option></select></div>
+    </div>
+    <div class="sheet-foot">
+      <button class="sht-btn secondary" onclick="closeModal('task-overlay')">Cancel</button>
+      <button class="sht-btn danger" id="te-del">Delete</button>
+      <button class="sht-btn primary" id="te-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ASSIGN -->
+<div class="overlay hidden" id="assign-overlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">Assign To</div>
+    <div class="sheet-scroll" id="assign-list"></div>
+    <div class="sheet-foot"><button class="sht-btn secondary" onclick="closeModal('assign-overlay')">Cancel</button></div>
+  </div>
+</div>
+
+<!-- WA PREVIEW -->
+<div class="overlay hidden" id="wa-overlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head" id="wa-title">WhatsApp Preview</div>
+    <div class="sheet-scroll">
+      <div class="wa-info hidden" id="wa-info"></div>
+      <div class="wa-box" id="wa-preview"></div>
+    </div>
+    <div class="sheet-foot">
+      <button class="sht-btn secondary" onclick="closeModal('wa-overlay')">Cancel</button>
+      <button class="sht-btn primary" id="wa-go">📤 Open WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<!-- RECURRING SHEET -->
+<div class="overlay hidden" id="recur-overlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head" id="recur-sheet-title">Add Recurring Task</div>
+    <div class="sheet-scroll">
+      <div class="fgroup"><div class="flabel">Task Name</div><input class="finput" id="rt-name" placeholder="e.g. GST Return, Advance Tax"/></div>
+      <div class="fgroup"><div class="flabel">Organisation</div><select class="fselect" id="rt-org"></select></div>
+      <div class="fgroup"><div class="flabel">Assigned To</div><select class="fselect" id="rt-person"></select></div>
+      <div class="fgroup"><div class="flabel">Priority</div>
+        <div class="seg"><div class="seg-o on" data-rprio="urgent">🔴 Urgent</div><div class="seg-o" data-rprio="normal">🟡 Normal</div></div>
+      </div>
+      <div class="fgroup"><div class="flabel">Repeat Type</div>
+        <div class="seg" style="margin-bottom:10px;">
+          <div class="seg-o on" data-rtype="monthly">Monthly</div>
+          <div class="seg-o" data-rtype="weekly">Weekly</div>
+          <div class="seg-o" data-rtype="quarterly">Quarterly</div>
+          <div class="seg-o" data-rtype="fixed">Fixed Dates</div>
+        </div>
+        <div id="rt-monthly-opts"><div class="flabel" style="margin-top:4px;">Day of Month</div><input class="finput" type="number" id="rt-monthly-day" min="1" max="31" value="1" placeholder="e.g. 20"/></div>
+        <div id="rt-weekly-opts" style="display:none;"><div class="flabel" style="margin-top:4px;">Day of Week</div>
+          <select class="fselect" id="rt-weekday"><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option><option value="0">Sunday</option></select>
+        </div>
+        <div id="rt-quarterly-opts" style="display:none;"><div class="flabel" style="margin-top:4px;">Day of Month (every quarter)</div><input class="finput" type="number" id="rt-quarterly-day" min="1" max="31" value="15"/></div>
+        <div id="rt-fixed-opts" style="display:none;">
+          <div class="flabel" style="margin-top:4px;">Fixed Dates (DD-MM)</div>
+          <div id="rt-fixed-list"></div>
+          <div class="add-fixed-row"><input class="finput" type="text" id="rt-fixed-input" placeholder="15-06" style="flex:1;"/><button class="sht-btn primary" style="flex:0;padding:8px 14px;" onclick="addFixedDate()">Add</button></div>
+          <div style="font-size:10px;color:var(--ink3);margin-top:5px;">💡 Advance Tax: 15-06, 15-09, 15-12, 15-03</div>
+        </div>
+      </div>
+      <div class="fgroup"><div class="flabel">Reminder (days before due)</div><input class="finput" type="number" id="rt-remind" min="0" max="30" value="0" placeholder="0 = on due date"/></div>
+    </div>
+    <div class="sheet-foot">
+      <button class="sht-btn secondary" onclick="closeModal('recur-overlay')">Cancel</button>
+      <button class="sht-btn danger hidden" id="rt-del">Delete</button>
+      <button class="sht-btn primary" id="rt-save">Save Template</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONTACT SHEET -->
+<div class="overlay hidden" id="contact-overlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div><div class="sheet-head">Add Contact</div>
+    <div class="sheet-scroll">
+      <div class="fgroup"><div class="flabel">Name</div><input class="finput" id="cs-name" placeholder="e.g. Hariom"/></div>
+      <div class="fgroup"><div class="flabel">WhatsApp Number</div><input class="finput" type="tel" id="cs-phone" placeholder="91XXXXXXXXXX"/></div>
+    </div>
+    <div class="sheet-foot">
+      <button class="sht-btn secondary" onclick="closeModal('contact-overlay')">Cancel</button>
+      <button class="sht-btn primary" id="cs-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- EVENT SHEET -->
+<div class="overlay hidden" id="event-overlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div><div class="sheet-head">Add Event</div>
+    <div class="sheet-scroll">
+      <div class="fgroup"><div class="flabel">Name</div><input class="finput" id="ev-name" placeholder="Person or occasion"/></div>
+      <div class="fgroup"><div class="flabel">Type</div>
+        <div class="seg"><div class="seg-o on" data-etype="birthday">🎂 Birthday</div><div class="seg-o" data-etype="anniversary">💍 Anniversary</div><div class="seg-o" data-etype="custom">⭐ Custom</div></div>
+      </div>
+      <div class="fgroup"><div class="flabel">Date</div>
+        <div style="display:flex;gap:8px;"><select class="fselect" id="ev-day" style="flex:1;"></select><select class="fselect" id="ev-month" style="flex:1;"></select></div>
+      </div>
+      <div class="fgroup"><div class="flabel">WhatsApp (optional)</div><input class="finput" type="tel" id="ev-phone" placeholder="91XXXXXXXXXX"/></div>
+    </div>
+    <div class="sheet-foot">
+      <button class="sht-btn secondary" onclick="closeModal('event-overlay')">Cancel</button>
+      <button class="sht-btn primary" id="ev-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ORG SHEET -->
+<div class="overlay hidden" id="org-overlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head" id="org-sheet-title">Add Organisation</div>
+    <div class="sheet-scroll">
+      <div class="fgroup"><div class="flabel">Name</div><input class="finput" id="org-name" placeholder="e.g. Sunovative, Hostel, Personal"/></div>
+      <div class="fgroup"><div class="flabel">Your name for WhatsApp</div><input class="finput" id="org-sender" placeholder="e.g. Anubhav"/></div>
+      <div class="fgroup"><div class="flabel">Color</div><div class="swatch-row" id="swatch-row"></div></div>
+    </div>
+    <div class="sheet-foot">
+      <button class="sht-btn secondary" onclick="closeModal('org-overlay')">Cancel</button>
+      <button class="sht-btn danger hidden" id="org-del">Delete</button>
+      <button class="sht-btn primary" id="org-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- CLIENT ID SHEET -->
+<div class="overlay hidden" id="client-id-overlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">Enter Google Client ID</div>
+    <div class="sheet-scroll">
+      <div class="info-box">
+        <div class="ib-title">🔑 Where to get this?</div>
+        <div class="ib-step">Go to <a href="https://console.cloud.google.com" target="_blank">console.cloud.google.com</a></div>
+        <div class="ib-step">→ APIs & Services → Credentials</div>
+        <div class="ib-step">→ Your OAuth 2.0 Client ID</div>
+        <div class="ib-step">→ Copy the Client ID (ends in .apps.googleusercontent.com)</div>
+        <div class="ib-note">See full setup guide in Settings for step-by-step instructions</div>
+      </div>
+      <div class="fgroup">
+        <div class="flabel">Google OAuth Client ID</div>
+        <input class="finput" id="client-id-input" placeholder="XXXXXXXXX.apps.googleusercontent.com" autocomplete="off"/>
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <button class="sht-btn secondary" onclick="closeModal('client-id-overlay')">Cancel</button>
+      <button class="sht-btn primary" id="save-client-id-btn">Save & Connect</button>
+    </div>
+  </div>
+</div>
+
+<!-- GDRIVE SETUP GUIDE SHEET -->
+<div class="overlay hidden" id="gdrive-setup-overlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">🛠️ Google Drive Setup Guide</div>
+    <div class="sheet-scroll">
+      <div style="font-size:12px;line-height:1.7;color:var(--ink2);">
+
+        <div style="background:var(--amber-bg);border-radius:var(--rs);padding:10px 12px;margin-bottom:14px;font-size:11px;color:var(--amber);font-weight:600;">
+          ⏱️ One-time setup · takes about 5 minutes · completely free
+        </div>
+
+        <b style="font-size:13px;color:var(--ink);">Step 1 — Create Google Cloud Project</b>
+        <div style="margin:6px 0 12px;padding-left:8px;">
+          1. Open <b>console.cloud.google.com</b> on laptop<br>
+          2. Click <b>"New Project"</b> → Name it "TMA App" → Create<br>
+          3. Select the new project
+        </div>
+
+        <b style="font-size:13px;color:var(--ink);">Step 2 — Enable Google Drive API</b>
+        <div style="margin:6px 0 12px;padding-left:8px;">
+          1. Go to <b>APIs & Services → Library</b><br>
+          2. Search <b>"Google Drive API"</b><br>
+          3. Click Enable
+        </div>
+
+        <b style="font-size:13px;color:var(--ink);">Step 3 — Create OAuth Credentials</b>
+        <div style="margin:6px 0 12px;padding-left:8px;">
+          1. Go to <b>APIs & Services → Credentials</b><br>
+          2. Click <b>"+ Create Credentials" → OAuth Client ID</b><br>
+          3. Application type: <b>Web Application</b><br>
+          4. Name: TMA App<br>
+          5. Authorized origins: add <b>the URL where you open this file</b><br>
+          &nbsp;&nbsp;&nbsp;(e.g. file:// or your hosting URL)<br>
+          6. Click Create → Copy the <b>Client ID</b>
+        </div>
+
+        <b style="font-size:13px;color:var(--ink);">Step 4 — Configure OAuth Consent Screen</b>
+        <div style="margin:6px 0 12px;padding-left:8px;">
+          1. Go to <b>OAuth Consent Screen</b><br>
+          2. User Type: <b>External</b> → Create<br>
+          3. Fill App name: TMA, your email<br>
+          4. Scopes: add <b>drive.file</b><br>
+          5. Test users: add your Gmail ID<br>
+          6. Save
+        </div>
+
+        <b style="font-size:13px;color:var(--ink);">Step 5 — Enter in App</b>
+        <div style="margin:6px 0 12px;padding-left:8px;">
+          1. Go back to Settings → Enter Google Client ID<br>
+          2. Paste your Client ID<br>
+          3. Tap <b>Save & Connect</b><br>
+          4. Sign in with your Google account<br>
+          5. ✅ Done! Auto-sync is now active.
+        </div>
+
+        <div style="background:var(--green-bg);border-radius:var(--rs);padding:10px 12px;font-size:11px;color:var(--green);font-weight:600;">
+          ✅ Your data saves to a file called <b>tma_backup.json</b> in your Google Drive. You can view it anytime.
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><button class="sht-btn primary" onclick="closeModal('gdrive-setup-overlay')">Got it</button></div>
+  </div>
+</div>
+
+<!-- PWA INSTALL GUIDE -->
+<div class="overlay hidden" id="pwa-overlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">📲 Install on Android</div>
+    <div class="sheet-scroll">
+      <div style="font-size:12px;line-height:1.8;color:var(--ink2);">
+
+        <div style="background:var(--accent-bg);border-radius:var(--rs);padding:10px 12px;margin-bottom:14px;font-size:11px;color:var(--accent);font-weight:600;">
+          This app works like a native app when installed on your home screen.
+        </div>
+
+        <b style="font-size:13px;color:var(--ink);">Method 1 — Chrome (Recommended)</b>
+        <div style="margin:6px 0 12px;padding-left:8px;">
+          1. Open this file in <b>Chrome browser</b><br>
+          2. Tap the <b>⋮ menu</b> (top right)<br>
+          3. Tap <b>"Add to Home screen"</b><br>
+          4. Tap <b>Add</b><br>
+          5. App icon appears on home screen ✅
+        </div>
+
+        <b style="font-size:13px;color:var(--ink);">Method 2 — Share HTML File</b>
+        <div style="margin:6px 0 12px;padding-left:8px;">
+          1. Save the HTML file to your phone<br>
+          2. Open with Chrome<br>
+          3. Follow Method 1 above
+        </div>
+
+        <b style="font-size:13px;color:var(--ink);">Method 3 — Host on GitHub Pages (Free)</b>
+        <div style="margin:6px 0 12px;padding-left:8px;">
+          1. Upload HTML file to GitHub repo<br>
+          2. Enable GitHub Pages<br>
+          3. Open the URL on phone → Install<br>
+          4. <b>Benefit:</b> Works across all devices with same URL
+        </div>
+
+        <div style="background:var(--green-bg);border-radius:var(--rs);padding:10px 12px;font-size:11px;color:var(--green);font-weight:600;">
+          ✅ Once installed, app opens full screen, works offline, and looks exactly like a native Android app.
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><button class="sht-btn primary" onclick="closeModal('pwa-overlay')">Got it</button></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// CORE STATE
+// ═══════════════════════════════════════════════════
+const TODAY = new Date().toISOString().split('T')[0];
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const ORG_COLORS = ['#2d5be3','#d93025','#1a7a3c','#c47d00','#7c3aed','#0891b2','#db2777','#ea580c'];
+const EV_ICONS = {birthday:'🎂',anniversary:'💍',custom:'⭐'};
+
+let S = JSON.parse(localStorage.getItem('tma4')||'null') || {
+  orgs: [
+    {id:'org1',name:'Sunovative',sender:'Anubhav',color:'#2d5be3'},
+    {id:'org2',name:'Personal',sender:'Anubhav',color:'#1a7a3c'}
+  ],
+  tasks:[], contacts:[], events:[], recurTemplates:[],
+  lastDate:'', lastSync:'', googleClientId:''
+};
+
+// Carry forward
+if (S.lastDate && S.lastDate !== TODAY) {
+  S.tasks.forEach(t => { if(!t.done && t.date < TODAY){t.carry=true;t.date=TODAY;} });
+}
+S.lastDate = TODAY;
+spawnRecurring();
+save();
+
+// UI State
+let tab='tasks', activeOrg='all', filter='today', filterPerson='';
+let editTaskId=null, assignTaskId=null, waPay=null, editOrgId=null, editRecurId=null;
+let selPrio='urgent', selRPrio='urgent', selRType='monthly', selEtype='birthday', selOrgColor=ORG_COLORS[0];
+let fixedDates=[];
+
+// Google Drive state
+let gapiReady=false, gisReady=false, tokenClient=null, accessToken=null, driveFileId=null;
+let syncStatus = 'disconnected'; // disconnected | connected | syncing
+
+function save(){ localStorage.setItem('tma4',JSON.stringify(S)); }
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function fmtD(d){ if(!d)return''; const[,m,day]=d.split('-'); return`${parseInt(day)} ${MONTHS[parseInt(m)-1]}`; }
+function getOrg(id){ return S.orgs.find(o=>o.id===id)||null; }
+
+// Today label
+(()=>{
+  const d=new Date();
+  const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  document.getElementById('today-label').textContent=`${days[d.getDay()]}, ${fmtD(TODAY)}`;
+})();
+
+// PWA Manifest inline
+(()=>{
+  const m={name:'Sunovative TMA',short_name:'TMA',start_url:'.',display:'standalone',background_color:'#f7f6f3',theme_color:'#ffffff',icons:[{src:'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="%232d5be3"/><text y=".9em" font-size="70" x="50%" text-anchor="middle">📋</text></svg>',sizes:'192x192',type:'image/svg+xml'}]};
+  const blob=new Blob([JSON.stringify(m)],{type:'application/json'});
+  document.getElementById('pwa-manifest').href=URL.createObjectURL(blob);
+})();
+
+// ═══════════════════════════════════════════════════
+// GOOGLE DRIVE SYNC
+// ═══════════════════════════════════════════════════
+const DRIVE_FILENAME = 'sunovative_tma_backup.json';
+const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+
+function initGoogleAPIs(){
+  if(S.googleClientId){
+    loadGapi();
+  }
+}
+
+function loadGapi(){
+  if(typeof gapi==='undefined'){ setTimeout(loadGapi,500); return; }
+  gapi.load('client', async()=>{
+    await gapi.client.init({});
+    await gapi.client.load('https://www.googleapis.com/discovery/v1/apis/drive/v3/rest');
+    gapiReady=true;
+    initGIS();
+  });
+}
+
+function initGIS(){
+  if(typeof google==='undefined'||!google.accounts){ setTimeout(initGIS,500); return; }
+  tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: S.googleClientId,
+    scope: DRIVE_SCOPE,
+    callback: async(resp)=>{
+      if(resp.error){ showSyncBanner('error','Google sign-in failed: '+resp.error); return; }
+      accessToken = resp.access_token;
+      gapi.client.setToken({access_token: accessToken});
+      syncStatus='connected';
+      updateSyncUI();
+      showSyncBanner('info','🔄 Syncing to Google Drive...');
+      await syncToDrive();
+    }
+  });
+  gisReady=true;
+  // Try silent restore from localStorage token hint
+  const saved = localStorage.getItem('tma4_drive_file');
+  if(saved){ try{const d=JSON.parse(saved);driveFileId=d.fileId||null;}catch(e){} }
+  updateSyncUI();
+}
+
+function handleSyncClick(){
+  if(!S.googleClientId){ openModal('client-id-overlay'); return; }
+  if(!gapiReady||!gisReady){ showSyncBanner('error','Google APIs loading... please wait 2 seconds and try again.'); loadGapi(); return; }
+  if(accessToken){ manualSync(); return; }
+  tokenClient.requestAccessToken({prompt:'consent'});
+}
+
+async function manualSync(){
+  if(!accessToken){ handleSyncClick(); return; }
+  showSyncBanner('info','🔄 Syncing...');
+  await syncToDrive();
+}
+
+async function syncToDrive(){
+  syncStatus='syncing'; updateSyncUI();
+  try{
+    const data = JSON.stringify(S, null, 2);
+    if(driveFileId){
+      // Update existing file
+      await gapi.client.request({
+        path:`https://www.googleapis.com/upload/drive/v3/files/${driveFileId}`,
+        method:'PATCH',
+        params:{uploadType:'media'},
+        headers:{'Content-Type':'application/json'},
+        body:data
+      });
+    } else {
+      // Search for existing backup file
+      const search = await gapi.client.drive.files.list({
+        q:`name='${DRIVE_FILENAME}' and trashed=false`,
+        fields:'files(id,name,modifiedTime)'
+      });
+      const files = search.result.files||[];
+      if(files.length>0){
+        driveFileId = files[0].id;
+        // Check if remote is newer (restore scenario)
+        const remote = await gapi.client.drive.files.get({fileId:driveFileId,alt:'media'});
+        const remoteData = typeof remote.result==='string' ? JSON.parse(remote.result) : remote.result;
+        if(remoteData && remoteData.lastDate){
+          const choice = confirm('Found existing backup in Google Drive.\n\nPress OK to RESTORE from Drive (overwrites local)\nPress Cancel to OVERWRITE Drive with current data');
+          if(choice){
+            S = remoteData; S.lastDate=TODAY; spawnRecurring(); save();
+            renderAll();
+            showSyncBanner('success','✅ Restored from Google Drive!');
+            syncStatus='connected'; updateSyncUI();
+            localStorage.setItem('tma4_drive_file',JSON.stringify({fileId:driveFileId}));
+            return;
+          }
+        }
+        // Overwrite drive
+        await gapi.client.request({
+          path:`https://www.googleapis.com/upload/drive/v3/files/${driveFileId}`,
+          method:'PATCH',params:{uploadType:'media'},
+          headers:{'Content-Type':'application/json'},body:JSON.stringify(S,null,2)
+        });
+      } else {
+        // Create new file
+        const meta = await gapi.client.drive.files.create({
+          resource:{name:DRIVE_FILENAME,mimeType:'application/json'},
+          fields:'id'
+        });
+        driveFileId = meta.result.id;
+        await gapi.client.request({
+          path:`https://www.googleapis.com/upload/drive/v3/files/${driveFileId}`,
+          method:'PATCH',params:{uploadType:'media'},
+          headers:{'Content-Type':'application/json'},body:JSON.stringify(S,null,2)
+        });
+      }
+    }
+    localStorage.setItem('tma4_drive_file',JSON.stringify({fileId:driveFileId}));
+    S.lastSync = new Date().toISOString();
+    save();
+    syncStatus='connected'; updateSyncUI();
+    showSyncBanner('success','✅ Synced to Google Drive · '+new Date().toLocaleTimeString());
+  } catch(err){
+    syncStatus='connected'; updateSyncUI();
+    console.error('Drive sync error',err);
+    showSyncBanner('error','Sync failed: '+(err.message||'Unknown error. Check Client ID & permissions.'));
+  }
+}
+
+function disconnectDrive(){
+  if(!confirm('Disconnect Google Drive? Data stays on device.')) return;
+  accessToken=null; driveFileId=null;
+  syncStatus='disconnected'; updateSyncUI();
+  localStorage.removeItem('tma4_drive_file');
+  showSyncBanner('info','Disconnected from Google Drive.');
+}
+
+function updateSyncUI(){
+  const btn=document.getElementById('sync-btn');
+  const lbl=document.getElementById('sync-label');
+  const dsTitle=document.getElementById('drive-status-title');
+  const dsSub=document.getElementById('drive-status-sub');
+  const dsBadge=document.getElementById('drive-status-badge');
+  const manualRow=document.getElementById('manual-sync-row');
+  const discRow=document.getElementById('disconnect-row');
+  const lastSyncTxt=document.getElementById('last-sync-text');
+
+  if(syncStatus==='syncing'){
+    btn.className='sync-btn syncing'; lbl.textContent='Syncing...';
+  } else if(syncStatus==='connected'){
+    btn.className='sync-btn connected'; lbl.textContent='Synced';
+    dsTitle.textContent='Google Drive Connected';
+    dsSub.textContent='Auto-sync active · tap to sync now';
+    dsBadge.textContent='On'; dsBadge.className='sr-badge connected';
+    manualRow.style.display=''; discRow.style.display='';
+    if(S.lastSync) lastSyncTxt.textContent='Last sync: '+new Date(S.lastSync).toLocaleString();
+    document.getElementById('client-id-badge').textContent='✓'; document.getElementById('client-id-badge').style.cssText='background:var(--green-bg);color:var(--green)';
+    document.getElementById('client-id-status').textContent='Configured';
+  } else {
+    btn.className='sync-btn disconnected'; lbl.textContent='Sync';
+    dsTitle.textContent='Connect Google Drive'; dsSub.textContent='Tap to sign in';
+    dsBadge.textContent='Off'; dsBadge.className='sr-badge disconnected';
+    manualRow.style.display='none'; discRow.style.display='none';
+  }
+
+  if(S.googleClientId){
+    document.getElementById('client-id-input').value=S.googleClientId;
+    document.getElementById('client-id-status').textContent=S.googleClientId.slice(0,20)+'...';
+    document.getElementById('client-id-badge').textContent='Set'; document.getElementById('client-id-badge').style.cssText='background:var(--green-bg);color:var(--green)';
+  }
+}
+
+document.getElementById('save-client-id-btn').addEventListener('click',()=>{
+  const cid=document.getElementById('client-id-input').value.trim();
+  if(!cid){ alert('Please enter a Client ID'); return; }
+  S.googleClientId=cid; save();
+  closeModal('client-id-overlay');
+  updateSyncUI();
+  loadGapi();
+  setTimeout(()=>{ if(gisReady) tokenClient.requestAccessToken({prompt:'consent'}); }, 2000);
+});
+
+function showSyncBanner(type, msg){
+  const b=document.getElementById('sync-banner');
+  b.className='sync-banner '+type;
+  b.classList.remove('hidden');
+  document.getElementById('sync-banner-text').textContent=msg;
+  if(type==='success') setTimeout(()=>b.classList.add('hidden'),4000);
+}
+
+// Auto-sync after every save (debounced)
+let syncTimer=null;
+function saveAndSync(){
+  save();
+  if(syncStatus==='connected'&&accessToken){
+    clearTimeout(syncTimer);
+    syncTimer=setTimeout(syncToDrive,3000);
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// EXPORT / IMPORT
+// ═══════════════════════════════════════════════════
+function exportData(){
+  const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=`tma_backup_${TODAY}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showSyncBanner('success','✅ Backup downloaded!');
+}
+function importData(event){
+  const file=event.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const data=JSON.parse(e.target.result);
+      if(!data.tasks||!data.orgs){ alert('Invalid backup file!'); return; }
+      if(!confirm('This will replace ALL current data with the backup. Are you sure?')) return;
+      S=data; S.lastDate=TODAY; spawnRecurring(); save(); renderAll();
+      showSyncBanner('success','✅ Data restored from backup!');
+    }catch(err){ alert('Could not read file. Make sure it is a valid TMA backup.'); }
+  };
+  reader.readAsText(file);
+  event.target.value='';
+}
+
+// ═══════════════════════════════════════════════════
+// RECURRING ENGINE
+// ═══════════════════════════════════════════════════
+function spawnRecurring(){
+  const today=new Date(TODAY);
+  S.recurTemplates.forEach(rt=>{
+    getDates(rt,45).forEach(dateStr=>{
+      if(!S.tasks.some(t=>t.recurId===rt.id&&t.date===dateStr)){
+        S.tasks.push({id:uid(),recurId:rt.id,name:rt.name,orgId:rt.orgId,person:rt.person,priority:rt.priority||'urgent',date:dateStr,done:false,carry:false,waLastSent:null});
+      }
+    });
+  });
+}
+function getDates(rt,days){
+  const result=[];
+  const start=new Date(TODAY); start.setDate(start.getDate()-1);
+  const end=new Date(TODAY); end.setDate(end.getDate()+days);
+  const remind=parseInt(rt.remind)||0;
+  const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+
+  if(rt.type==='monthly'){
+    for(let m=0;m<=3;m++){
+      const d=new Date(start.getFullYear(),start.getMonth()+m,parseInt(rt.monthlyDay)||1);
+      const sd=new Date(d); sd.setDate(sd.getDate()-remind);
+      if(sd>=start&&sd<=end) result.push(iso(sd));
+    }
+  } else if(rt.type==='weekly'){
+    const tgt=parseInt(rt.weekday);
+    const cur=new Date(start);
+    while(cur<=end){
+      if(cur.getDay()===tgt){ const sd=new Date(cur);sd.setDate(sd.getDate()-remind);if(sd>=start)result.push(iso(sd));cur.setDate(cur.getDate()+7);}
+      else cur.setDate(cur.getDate()+1);
+    }
+  } else if(rt.type==='quarterly'){
+    const day=parseInt(rt.quarterlyDay)||15;
+    for(let m=0;m<=5;m++){
+      const d=new Date(start.getFullYear(),start.getMonth()+m,day);
+      const md=(d.getFullYear()-start.getFullYear())*12+d.getMonth()-start.getMonth();
+      const sd=new Date(d); sd.setDate(sd.getDate()-remind);
+      if(md%3===0&&sd>=start&&sd<=end) result.push(iso(sd));
+    }
+  } else if(rt.type==='fixed'){
+    (rt.fixedDates||[]).forEach(fd=>{
+      const[dd,mm]=fd.split('-').map(Number);
+      [-1,0,1].forEach(y=>{
+        const d=new Date(start.getFullYear()+y,mm-1,dd);
+        const sd=new Date(d); sd.setDate(sd.getDate()-remind);
+        if(sd>=start&&sd<=end) result.push(iso(sd));
+      });
+    });
+  }
+  return [...new Set(result)];
+}
+
+// ═══════════════════════════════════════════════════
+// ORG CHIPS
+// ═══════════════════════════════════════════════════
+function renderOrgChips(){
+  const row=document.getElementById('org-chips');
+  row.querySelectorAll('.org-chip:not(.all-chip)').forEach(e=>e.remove());
+  const addBtn=document.getElementById('org-add-btn');
+  S.orgs.forEach(org=>{
+    const chip=document.createElement('div');
+    const isSel=activeOrg===org.id;
+    chip.className='org-chip '+(isSel?'':'unsel');
+    if(isSel){chip.style.background=org.color+'18';chip.style.color=org.color;chip.style.borderColor=org.color;}
+    chip.innerHTML=`<div class="dot" style="background:${org.color}"></div>${esc(org.name)}`;
+    chip.addEventListener('click',()=>{activeOrg=org.id;renderOrgChips();renderTasks();});
+    let pt; chip.addEventListener('touchstart',()=>{pt=setTimeout(()=>openOrgEdit(org.id),600);},{passive:true});
+    chip.addEventListener('touchend',()=>clearTimeout(pt));
+    row.insertBefore(chip,addBtn);
+  });
+  const allChip=document.getElementById('all-chip');
+  allChip.className='org-chip all-chip'+(activeOrg==='all'?'':' inactive');
+}
+
+function setOrg(id){ activeOrg=id; renderOrgChips(); renderTasks(); }
+
+// ═══════════════════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════════════════
+document.querySelectorAll('.ntab').forEach(t=>{
+  t.addEventListener('click',()=>{
+    tab=t.dataset.tab;
+    document.querySelectorAll('.ntab').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    ['tasks','recur','events','contacts','settings'].forEach(s=>{
+      const el=document.getElementById(s+'-section');
+      if(el) el.style.display='none';
+    });
+    const map={tasks:'tasks-section',recurring:'recur-section',events:'events-section',contacts:'contacts-section',settings:'settings-section'};
+    const el=document.getElementById(map[tab]);
+    if(el){el.style.display='flex';el.style.flexDirection='column';el.style.flex='1';el.style.overflow='hidden';}
+    if(tab==='recurring') renderRecurList();
+    if(tab==='events') renderEvents();
+    if(tab==='contacts') renderContacts();
+    if(tab==='settings'){el.style.overflow='auto';el.style.flex='1';}
+  });
+});
+
+// ═══════════════════════════════════════════════════
+// ADD TASK
+// ═══════════════════════════════════════════════════
+document.getElementById('task-input').addEventListener('keydown',e=>{if(e.key==='Enter')addTask();});
+document.getElementById('add-btn').addEventListener('click',addTask);
+
+function parseInput(raw){
+  const parts=raw.split('/').map(s=>s.trim());
+  let name=parts[0]||'',person='',priority='normal';
+  if(parts.length>=2){const c=S.contacts.find(c=>c.name.toLowerCase()===parts[1].toLowerCase());person=c?c.name:(parts[1]||'');}
+  if(parts.length>=3&&(parts[2].toLowerCase().includes('urgent')||parts[2]==='u')) priority='urgent';
+  if(name.toLowerCase().includes('urgent')) priority='urgent';
+  return{name,person,priority};
+}
+function addTask(){
+  const raw=document.getElementById('task-input').value.trim(); if(!raw) return;
+  const{name,person,priority}=parseInput(raw);
+  S.tasks.unshift({id:uid(),recurId:null,name,orgId:activeOrg==='all'?(S.orgs[0]?.id||''):activeOrg,person,priority,date:TODAY,done:false,carry:false,waLastSent:null});
+  saveAndSync();
+  document.getElementById('task-input').value='';
+  renderTasks();
+}
+
+// ═══════════════════════════════════════════════════
+// RENDER TASKS
+// ═══════════════════════════════════════════════════
+function getFiltered(){
+  let tasks=[...S.tasks];
+  if(activeOrg!=='all') tasks=tasks.filter(t=>t.orgId===activeOrg);
+  if(filterPerson) tasks=tasks.filter(t=>t.person===filterPerson);
+  if(filter==='today') tasks=tasks.filter(t=>t.date===TODAY);
+  else if(filter==='upcoming') tasks=tasks.filter(t=>t.date>TODAY);
+  else if(filter==='pending') tasks=tasks.filter(t=>!t.done&&t.date<=TODAY);
+  return tasks;
+}
+function renderTasks(){
+  const pf=document.getElementById('p-filter');
+  const prev=pf.value;
+  pf.innerHTML='<option value="">All People</option>';
+  [...new Set(S.contacts.map(c=>c.name))].forEach(p=>{const o=document.createElement('option');o.value=p;o.textContent=p;pf.appendChild(o);});
+  pf.value=prev;
+
+  const pend=S.tasks.filter(t=>!t.done&&t.date<=TODAY).length;
+  const urgPend=S.tasks.filter(t=>!t.done&&t.date<=TODAY&&t.priority==='urgent').length;
+  document.getElementById('pending-badge').textContent=pend+' Pending';
+  document.getElementById('pending-badge').className='badge '+(pend>0?'amber':'green');
+  const ub=document.getElementById('urgent-badge');
+  if(urgPend>0){ub.textContent=urgPend+' Urgent';ub.classList.remove('hidden');}else ub.classList.add('hidden');
+
+  const tasks=getFiltered();
+  const list=document.getElementById('task-list');
+  if(!tasks.length){list.innerHTML='<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-txt">No tasks here.<br>Add one above ↑</div></div>';return;}
+
+  const groups={};
+  tasks.forEach(t=>{(groups[t.date]=groups[t.date]||[]).push(t);});
+  let html='';
+  Object.keys(groups).sort().forEach(d=>{
+    const g=groups[d];
+    const diff=Math.round((new Date(d)-new Date(TODAY))/86400000);
+    let lbl=d===TODAY?'TODAY':diff===1?'TOMORROW':diff<0?fmtD(d).toUpperCase()+' · OVERDUE':fmtD(d).toUpperCase();
+    html+=`<div class="day-sep"><div class="day-sep-label">${lbl}</div><div class="day-sep-line"></div><div class="day-sep-count">${g.length}</div></div>`;
+    g.forEach(t=>{
+      const org=getOrg(t.orgId);
+      const orgTag=org?`<span class="org-tag" style="background:${org.color}18;color:${org.color}">${esc(org.name)}</span>`:'';
+      const recurTag=t.recurId?`<span class="recur-tag">🔁</span>`:'';
+      const carryTag=t.carry?`<span class="carry-tag">↩ Carried</span>`:'';
+      const sentTag=t.waLastSent?`<span class="wa-sent-tag">✓ WA</span>`:'';
+      const dateTag=t.date!==TODAY?`<span class="date-tag">${fmtD(t.date)}</span>`:'';
+      const assignLbl=t.person||'Assign';
+      html+=`<div class="task-row ${t.done?'done-row':''} ${t.carry?'carried':''} ${t.recurId?'recurring-row':''}">
+        <div class="tck ${t.done?'on':''}" onclick="toggleDone('${t.id}')"></div>
+        <div class="task-body" onclick="openEditTask('${t.id}')">
+          <div class="task-title ${t.done?'struck':''}">${esc(t.name)}</div>
+          <div class="task-sub">${orgTag}${recurTag}${carryTag}${sentTag}${dateTag}</div>
+        </div>
+        <button class="prio-pill ${t.priority==='urgent'?'urgent':'normal'}" onclick="togglePrio('${t.id}')">${t.priority==='urgent'?'🔴 Urgent':'🟡 Normal'}</button>
+        <div class="assign-tag ${t.person?'':'empty'}" onclick="openAssign('${t.id}')">${esc(assignLbl)}</div>
+        <button class="wa-btn" onclick="previewWA('${t.id}')">📤</button>
+        <button class="del-btn" onclick="delTask('${t.id}')">✕</button>
+      </div>`;
+    });
+  });
+  list.innerHTML=html;
+}
+
+document.querySelectorAll('.fbtn').forEach(b=>{
+  b.addEventListener('click',()=>{filter=b.dataset.filter;document.querySelectorAll('.fbtn').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderTasks();});
+});
+document.getElementById('p-filter').addEventListener('change',e=>{filterPerson=e.target.value;renderTasks();});
+function toggleDone(id){const t=S.tasks.find(t=>t.id===id);if(t){t.done=!t.done;saveAndSync();renderTasks();}}
+function togglePrio(id){const t=S.tasks.find(t=>t.id===id);if(t){t.priority=t.priority==='urgent'?'normal':'urgent';saveAndSync();renderTasks();}}
+function delTask(id){S.tasks=S.tasks.filter(t=>t.id!==id);saveAndSync();renderTasks();}
+
+// ═══════════════════════════════════════════════════
+// EDIT TASK
+// ═══════════════════════════════════════════════════
+document.querySelectorAll('[data-prio]').forEach(el=>{
+  el.addEventListener('click',()=>{selPrio=el.dataset.prio;document.querySelectorAll('[data-prio]').forEach(x=>x.classList.toggle('on',x.dataset.prio===selPrio));});
+});
+function openEditTask(id){
+  editTaskId=id; const t=S.tasks.find(t=>t.id===id); if(!t)return;
+  document.getElementById('te-name').value=t.name;
+  document.getElementById('te-date').value=t.date||TODAY;
+  selPrio=t.priority;
+  document.querySelectorAll('[data-prio]').forEach(x=>x.classList.toggle('on',x.dataset.prio===selPrio));
+  fillSel('te-org',S.orgs.map(o=>({v:o.id,l:o.name})),t.orgId,'Personal');
+  fillSel('te-person',S.contacts.map(c=>({v:c.name,l:c.name})),t.person,'— Unassigned —');
+  openModal('task-overlay');
+}
+document.getElementById('te-save').addEventListener('click',()=>{
+  const t=S.tasks.find(t=>t.id===editTaskId);if(!t)return;
+  t.name=document.getElementById('te-name').value.trim()||t.name;
+  t.priority=selPrio; t.date=document.getElementById('te-date').value||TODAY;
+  t.orgId=document.getElementById('te-org').value;
+  t.person=document.getElementById('te-person').value;
+  saveAndSync();closeModal('task-overlay');renderTasks();
+});
+document.getElementById('te-del').addEventListener('click',()=>{delTask(editTaskId);closeModal('task-overlay');});
+
+// ═══════════════════════════════════════════════════
+// ASSIGN
+// ═══════════════════════════════════════════════════
+function openAssign(id){
+  assignTaskId=id;
+  let html=`<div class="alist-item" onclick="doAssign('')"><div class="alist-av" style="background:var(--surface2)">—</div><div class="alist-name" style="color:var(--ink3);font-style:italic;">Unassigned</div></div>`;
+  S.contacts.forEach(c=>{
+    const col=S.orgs[0]?.color||'#2d5be3';
+    html+=`<div class="alist-item" onclick="doAssign('${esc(c.name)}')"><div class="alist-av" style="background:${col}18;color:${col}">${c.name.charAt(0).toUpperCase()}</div><div class="alist-name">${esc(c.name)}</div><div class="alist-phone">${esc(c.phone)}</div></div>`;
+  });
+  document.getElementById('assign-list').innerHTML=html;
+  openModal('assign-overlay');
+}
+function doAssign(name){const t=S.tasks.find(t=>t.id===assignTaskId);if(t){t.person=name;saveAndSync();renderTasks();}closeModal('assign-overlay');}
+
+// ═══════════════════════════════════════════════════
+// WHATSAPP
+// ═══════════════════════════════════════════════════
+function buildMsg(name,tasks,sender){
+  const lines=tasks.map((t,i)=>`${i+1}. ${t.name}  [${t.priority==='urgent'?'URGENT':'Normal'}]`).join('\n');
+  return`Hello ${name},\n\nRequest you to please look into the following work:\n\n${lines}\n\nThank you.\n- ${sender}`;
+}
+function getSender(orgId){return(getOrg(orgId)?.sender)||'Anubhav';}
+function previewWA(taskId){
+  const t=S.tasks.find(x=>x.id===taskId);if(!t)return;
+  const name=t.person||'Team';
+  const contact=S.contacts.find(c=>c.name===t.person);
+  const phone=contact?contact.phone.replace(/\D/g,''):'';
+  const sender=getSender(t.orgId);
+  const all=S.tasks.filter(x=>x.person===t.person&&!x.done&&x.date<=TODAY);
+  const newT=all.filter(x=>!x.waLastSent);
+  let msg,info='';
+  if(newT.length>0){msg=buildMsg(name,newT,sender);if(all.length>newT.length)info=`${newT.length} new task(s) included. ${all.length-newT.length} already sent — not repeated.`;}
+  else{msg=buildMsg(name,all,sender);info='All tasks already sent. Tap to send again.';}
+  const toMark=newT.length>0?newT.map(x=>x.id):all.map(x=>x.id);
+  waPay={phone,message:msg,taskIds:toMark};
+  document.getElementById('wa-title').textContent=`📤 → ${name}`;
+  document.getElementById('wa-preview').textContent=msg;
+  const infoEl=document.getElementById('wa-info');
+  if(info){infoEl.textContent=info;infoEl.classList.remove('hidden');}else infoEl.classList.add('hidden');
+  openModal('wa-overlay');
+}
+document.getElementById('wa-go').addEventListener('click',()=>{
+  if(!waPay)return;
+  const now=new Date().toISOString();
+  waPay.taskIds.forEach(id=>{const t=S.tasks.find(x=>x.id===id);if(t)t.waLastSent=now;});
+  saveAndSync();renderTasks();
+  window.open(waPay.phone?`https://wa.me/${waPay.phone}?text=${encodeURIComponent(waPay.message)}`:`https://wa.me/?text=${encodeURIComponent(waPay.message)}`,'_blank');
+  closeModal('wa-overlay');
+});
+document.getElementById('bulk-btn').addEventListener('click',()=>{
+  const today=S.tasks.filter(t=>t.date===TODAY&&!t.done&&t.person);
+  if(!today.length){alert('No assigned pending tasks for today!');return;}
+  const byPerson={};
+  today.forEach(t=>{(byPerson[t.person]=byPerson[t.person]||[]).push(t);});
+  let sent=0;
+  Object.entries(byPerson).forEach(([person,tasks])=>{
+    const newT=tasks.filter(t=>!t.waLastSent);if(!newT.length)return;
+    const contact=S.contacts.find(c=>c.name===person);
+    const phone=contact?contact.phone.replace(/\D/g,''):'';
+    const msg=buildMsg(person,newT,getSender(tasks[0].orgId));
+    const now=new Date().toISOString();
+    newT.forEach(t=>{t.waLastSent=now;});
+    window.open(phone?`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`:`https://wa.me/?text=${encodeURIComponent(msg)}`,'_blank');
+    sent++;
+  });
+  saveAndSync();renderTasks();
+  if(sent===0)alert('All tasks already sent today!');
+});
+
+// ═══════════════════════════════════════════════════
+// RECURRING
+// ═══════════════════════════════════════════════════
+document.querySelectorAll('[data-rtype]').forEach(el=>{
+  el.addEventListener('click',()=>{
+    selRType=el.dataset.rtype;
+    document.querySelectorAll('[data-rtype]').forEach(x=>x.classList.toggle('on',x.dataset.rtype===selRType));
+    document.getElementById('rt-monthly-opts').style.display=selRType==='monthly'?'':'none';
+    document.getElementById('rt-weekly-opts').style.display=selRType==='weekly'?'':'none';
+    document.getElementById('rt-quarterly-opts').style.display=selRType==='quarterly'?'':'none';
+    document.getElementById('rt-fixed-opts').style.display=selRType==='fixed'?'':'none';
+  });
+});
+document.querySelectorAll('[data-rprio]').forEach(el=>{
+  el.addEventListener('click',()=>{selRPrio=el.dataset.rprio;document.querySelectorAll('[data-rprio]').forEach(x=>x.classList.toggle('on',x.dataset.rprio===selRPrio));});
+});
+function addFixedDate(){
+  const v=document.getElementById('rt-fixed-input').value.trim();
+  if(!/^\d{2}-\d{2}$/.test(v)){alert('Format: DD-MM (e.g. 15-06)');return;}
+  if(!fixedDates.includes(v)){fixedDates.push(v);renderFixedDates();}
+  document.getElementById('rt-fixed-input').value='';
+}
+function renderFixedDates(){
+  document.getElementById('rt-fixed-list').innerHTML=fixedDates.map((fd,i)=>`<div class="fixed-date-item"><span class="fd-lbl">📅 ${fd}</span><button class="fd-del" onclick="fixedDates.splice(${i},1);renderFixedDates()">✕</button></div>`).join('');
+}
+document.getElementById('add-recur-btn').addEventListener('click',()=>{
+  editRecurId=null; selRType='monthly'; selRPrio='urgent'; fixedDates=[];
+  document.getElementById('recur-sheet-title').textContent='Add Recurring Task';
+  document.getElementById('rt-name').value=''; document.getElementById('rt-remind').value='0';
+  document.getElementById('rt-monthly-day').value='1'; document.getElementById('rt-quarterly-day').value='15';
+  renderFixedDates();
+  document.querySelectorAll('[data-rtype]').forEach(x=>x.classList.toggle('on',x.dataset.rtype==='monthly'));
+  document.querySelectorAll('[data-rprio]').forEach(x=>x.classList.toggle('on',x.dataset.rprio==='urgent'));
+  ['monthly','weekly','quarterly','fixed'].forEach(t=>{document.getElementById(`rt-${t}-opts`).style.display=t==='monthly'?'':'none';});
+  fillSel('rt-org',S.orgs.map(o=>({v:o.id,l:o.name})),'','Personal');
+  fillSel('rt-person',S.contacts.map(c=>({v:c.name,l:c.name})),'','— Unassigned —');
+  document.getElementById('rt-del').classList.add('hidden');
+  openModal('recur-overlay');
+});
+document.getElementById('rt-save').addEventListener('click',()=>{
+  const name=document.getElementById('rt-name').value.trim();if(!name)return;
+  const rt={id:editRecurId||uid(),name,orgId:document.getElementById('rt-org').value,person:document.getElementById('rt-person').value,priority:selRPrio,type:selRType,monthlyDay:document.getElementById('rt-monthly-day').value,weekday:document.getElementById('rt-weekday').value,fixedDates:[...fixedDates],quarterlyDay:document.getElementById('rt-quarterly-day').value,remind:document.getElementById('rt-remind').value};
+  if(editRecurId){const idx=S.recurTemplates.findIndex(r=>r.id===editRecurId);if(idx>-1)S.recurTemplates[idx]=rt;S.tasks=S.tasks.filter(t=>!(t.recurId===editRecurId&&!t.done&&t.date>=TODAY));}
+  else S.recurTemplates.push(rt);
+  spawnRecurring();saveAndSync();closeModal('recur-overlay');renderRecurList();renderTasks();
+});
+document.getElementById('rt-del').addEventListener('click',()=>{
+  if(!editRecurId)return;
+  S.recurTemplates=S.recurTemplates.filter(r=>r.id!==editRecurId);
+  S.tasks=S.tasks.filter(t=>!(t.recurId===editRecurId&&!t.done));
+  saveAndSync();closeModal('recur-overlay');renderRecurList();renderTasks();
+});
+function renderRecurList(){
+  const wrap=document.getElementById('recur-list');
+  const typeLabel={monthly:'Monthly',weekly:'Weekly',fixed:'Fixed Dates',quarterly:'Quarterly'};
+  if(!S.recurTemplates.length){wrap.innerHTML='<div class="empty-state"><div class="empty-icon">🔁</div><div class="empty-txt">No recurring tasks yet.<br>GST Return, Salary, Advance Tax — add once, auto-appear forever.</div></div>';return;}
+  wrap.innerHTML=S.recurTemplates.map(rt=>{
+    const org=getOrg(rt.orgId);
+    const next=getDates(rt,60).find(d=>d>=TODAY);
+    return`<div class="rt-card" onclick="openEditRecur('${rt.id}')">
+      <div class="rt-top"><div class="rt-name">${esc(rt.name)}</div><div class="rt-badge">🔁 ${typeLabel[rt.type]||rt.type}</div></div>
+      <div class="rt-bottom">
+        ${org?`<span class="rt-org" style="background:${org.color}18;color:${org.color}">${esc(org.name)}</span>`:''}
+        ${rt.person?`<span style="font-size:10px;color:var(--ink3)">👤 ${esc(rt.person)}</span>`:''}
+        ${next?`<span class="rt-next">Next: ${fmtD(next)}</span>`:''}
+        <button class="rt-del" onclick="event.stopPropagation();delRecur('${rt.id}')">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function openEditRecur(id){
+  const rt=S.recurTemplates.find(r=>r.id===id);if(!rt)return;
+  editRecurId=id; selRType=rt.type||'monthly'; selRPrio=rt.priority||'urgent';
+  document.getElementById('recur-sheet-title').textContent='Edit Recurring Task';
+  document.getElementById('rt-name').value=rt.name;
+  document.getElementById('rt-remind').value=rt.remind||'0';
+  document.getElementById('rt-monthly-day').value=rt.monthlyDay||'1';
+  document.getElementById('rt-quarterly-day').value=rt.quarterlyDay||'15';
+  fixedDates=[...(rt.fixedDates||[])]; renderFixedDates();
+  document.querySelectorAll('[data-rtype]').forEach(x=>x.classList.toggle('on',x.dataset.rtype===selRType));
+  document.querySelectorAll('[data-rprio]').forEach(x=>x.classList.toggle('on',x.dataset.rprio===selRPrio));
+  ['monthly','weekly','quarterly','fixed'].forEach(t=>{document.getElementById(`rt-${t}-opts`).style.display=t===selRType?'':'none';});
+  fillSel('rt-org',S.orgs.map(o=>({v:o.id,l:o.name})),rt.orgId,'Personal');
+  fillSel('rt-person',S.contacts.map(c=>({v:c.name,l:c.name})),rt.person,'— Unassigned —');
+  document.getElementById('rt-weekday').value=rt.weekday||'1';
+  document.getElementById('rt-del').classList.remove('hidden');
+  openModal('recur-overlay');
+}
+function delRecur(id){S.recurTemplates=S.recurTemplates.filter(r=>r.id!==id);S.tasks=S.tasks.filter(t=>!(t.recurId===id&&!t.done));saveAndSync();renderRecurList();renderTasks();}
+
+// ═══════════════════════════════════════════════════
+// ORG
+// ═══════════════════════════════════════════════════
+const SWATCHES=document.getElementById('swatch-row');
+ORG_COLORS.forEach(c=>{
+  const s=document.createElement('div');s.className='swatch'+(c===selOrgColor?' on':'');s.style.background=c;
+  s.addEventListener('click',()=>{selOrgColor=c;SWATCHES.querySelectorAll('.swatch').forEach(x=>x.classList.toggle('on',x.style.background===c||x.style.background===hexRgb(c)));});
+  SWATCHES.appendChild(s);
+});
+document.getElementById('org-add-btn').addEventListener('click',()=>{
+  editOrgId=null;selOrgColor=ORG_COLORS[0];
+  document.getElementById('org-sheet-title').textContent='Add Organisation';
+  document.getElementById('org-name').value=''; document.getElementById('org-sender').value='Anubhav';
+  document.getElementById('org-del').classList.add('hidden');
+  SWATCHES.querySelectorAll('.swatch').forEach((s,i)=>s.classList.toggle('on',ORG_COLORS[i]===selOrgColor));
+  openModal('org-overlay');
+});
+function openOrgEdit(id){
+  const org=getOrg(id);if(!org)return;
+  editOrgId=id; selOrgColor=org.color;
+  document.getElementById('org-sheet-title').textContent='Edit Organisation';
+  document.getElementById('org-name').value=org.name; document.getElementById('org-sender').value=org.sender||'Anubhav';
+  document.getElementById('org-del').classList.toggle('hidden',S.orgs.length<=1);
+  SWATCHES.querySelectorAll('.swatch').forEach(s=>s.classList.toggle('on',s.style.background===org.color||s.style.background===hexRgb(org.color)));
+  openModal('org-overlay');
+}
+document.getElementById('org-save').addEventListener('click',()=>{
+  const name=document.getElementById('org-name').value.trim();if(!name)return;
+  const sender=document.getElementById('org-sender').value.trim()||'Anubhav';
+  if(editOrgId){const o=getOrg(editOrgId);if(o){o.name=name;o.sender=sender;o.color=selOrgColor;}}
+  else S.orgs.push({id:uid(),name,sender,color:selOrgColor});
+  saveAndSync();closeModal('org-overlay');renderOrgChips();renderTasks();
+});
+document.getElementById('org-del').addEventListener('click',()=>{
+  if(!editOrgId||S.orgs.length<=1)return;
+  if(!confirm('Delete this org?'))return;
+  S.orgs=S.orgs.filter(o=>o.id!==editOrgId);activeOrg='all';
+  saveAndSync();closeModal('org-overlay');renderOrgChips();renderTasks();
+});
+
+// ═══════════════════════════════════════════════════
+// CONTACTS
+// ═══════════════════════════════════════════════════
+document.getElementById('add-contact-btn').addEventListener('click',()=>{document.getElementById('cs-name').value='';document.getElementById('cs-phone').value='';openModal('contact-overlay');});
+document.getElementById('cs-save').addEventListener('click',()=>{
+  const name=document.getElementById('cs-name').value.trim();if(!name)return;
+  S.contacts.push({id:uid(),name,phone:document.getElementById('cs-phone').value.trim()});
+  saveAndSync();closeModal('contact-overlay');renderContacts();
+});
+function renderContacts(){
+  const wrap=document.getElementById('contacts-list');
+  if(!S.contacts.length){wrap.innerHTML='<div class="empty-state"><div class="empty-icon">👥</div><div class="empty-txt">No contacts yet.</div></div>';return;}
+  const col=S.orgs[0]?.color||'#2d5be3';
+  wrap.innerHTML=S.contacts.map(c=>`<div class="ct-card"><div class="ct-av" style="background:${col}15;color:${col}">${c.name.charAt(0).toUpperCase()}</div><div class="ct-body"><div class="ct-name">${esc(c.name)}</div><div class="ct-phone">${esc(c.phone)}</div></div><button class="del-sm" onclick="delContact('${c.id}')">✕</button></div>`).join('');
+}
+function delContact(id){S.contacts=S.contacts.filter(c=>c.id!==id);saveAndSync();renderContacts();}
+
+// ═══════════════════════════════════════════════════
+// EVENTS
+// ═══════════════════════════════════════════════════
+for(let d=1;d<=31;d++){const o=document.createElement('option');o.value=String(d).padStart(2,'0');o.textContent=d;document.getElementById('ev-day').appendChild(o);}
+MONTHS.forEach((m,i)=>{const o=document.createElement('option');o.value=String(i+1).padStart(2,'0');o.textContent=m;document.getElementById('ev-month').appendChild(o);});
+document.querySelectorAll('[data-etype]').forEach(el=>{el.addEventListener('click',()=>{selEtype=el.dataset.etype;document.querySelectorAll('[data-etype]').forEach(x=>x.classList.toggle('on',x.dataset.etype===selEtype));});});
+document.getElementById('add-event-btn').addEventListener('click',()=>{document.getElementById('ev-name').value='';document.getElementById('ev-phone').value='';openModal('event-overlay');});
+document.getElementById('ev-save').addEventListener('click',()=>{
+  const name=document.getElementById('ev-name').value.trim();if(!name)return;
+  S.events.push({id:uid(),name,type:selEtype,day:document.getElementById('ev-day').value,month:document.getElementById('ev-month').value,phone:document.getElementById('ev-phone').value.trim()});
+  saveAndSync();closeModal('event-overlay');renderEvents();checkTodayEvents();
+});
+function renderEvents(){
+  const dd=String(new Date().getDate()).padStart(2,'0'),mm=String(new Date().getMonth()+1).padStart(2,'0');
+  const wrap=document.getElementById('events-list');
+  if(!S.events.length){wrap.innerHTML='<div class="empty-state"><div class="empty-icon">🎉</div><div class="empty-txt">No events yet.</div></div>';return;}
+  const sorted=[...S.events].sort((a,b)=>parseInt(a.month)-parseInt(b.month)||parseInt(a.day)-parseInt(b.day));
+  wrap.innerHTML=sorted.map(e=>{
+    const isToday=e.day===dd&&e.month===mm;
+    return`<div class="ev-card ${isToday?'today-ev':''}"><div class="ev-icon">${EV_ICONS[e.type]||'⭐'}</div><div class="ev-body"><div class="ev-name">${esc(e.name)}</div><div class="ev-sub">${e.type} · ${parseInt(e.day)} ${MONTHS[parseInt(e.month)-1]}</div></div>${isToday?'<div class="ev-today-pill">🎉 TODAY</div>':''}<div class="ev-wa" onclick="sendEvWA('${e.id}')">📤</div><button class="del-sm" onclick="delEvent('${e.id}')">✕</button></div>`;
+  }).join('');
+}
+function sendEvWA(id){
+  const e=S.events.find(x=>x.id===id);if(!e)return;
+  const phone=e.phone?e.phone.replace(/\D/g,''):'';
+  const msgs={birthday:`Hello ${e.name},\n\nWishing you many many happy returns of the day! 🎂🎉\n\nMay this year bring you lots of joy!\n\n- Anubhav`,anniversary:`Hello ${e.name},\n\nWishing you a very Happy Anniversary! 💍✨\n\n- Anubhav`,custom:`Hello ${e.name},\n\nWarm wishes on this special day! 🎊\n\n- Anubhav`};
+  window.open(phone?`https://wa.me/${phone}?text=${encodeURIComponent(msgs[e.type]||msgs.custom)}`:`https://wa.me/?text=${encodeURIComponent(msgs[e.type]||msgs.custom)}`,'_blank');
+}
+function delEvent(id){S.events=S.events.filter(e=>e.id!==id);saveAndSync();renderEvents();checkTodayEvents();}
+function checkTodayEvents(){
+  const dd=String(new Date().getDate()).padStart(2,'0'),mm=String(new Date().getMonth()+1).padStart(2,'0');
+  const t=S.events.filter(e=>e.day===dd&&e.month===mm);
+  const b=document.getElementById('ev-banner');
+  if(!t.length){b.classList.add('hidden');return;}
+  b.classList.remove('hidden');
+  document.getElementById('banner-text').textContent=t.map(e=>`${EV_ICONS[e.type]||'⭐'} ${e.name}`).join('   ');
+}
+
+// ═══════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════
+function fillSel(id,opts,val,defLabel){
+  const sel=document.getElementById(id);
+  sel.innerHTML=`<option value="">${defLabel}</option>`;
+  opts.forEach(o=>{const op=document.createElement('option');op.value=o.v;op.textContent=o.l;sel.appendChild(op);});
+  sel.value=val||'';
+}
+function openModal(id){document.getElementById(id).classList.remove('hidden');}
+function closeModal(id){document.getElementById(id).classList.add('hidden');}
+document.querySelectorAll('.overlay').forEach(ov=>{ov.addEventListener('click',e=>{if(e.target===ov)closeModal(ov.id);});});
+function hexRgb(hex){const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);return`rgb(${r}, ${g}, ${b})`;}
+function renderAll(){renderOrgChips();renderTasks();checkTodayEvents();}
+
+// ═══════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════
+renderOrgChips();
+renderTasks();
+checkTodayEvents();
+updateSyncUI();
+document.getElementById('tasks-section').style.flex='1';
+document.getElementById('tasks-section').style.overflow='hidden';
+initGoogleAPIs();
+</script>
+</body>
+</html>
